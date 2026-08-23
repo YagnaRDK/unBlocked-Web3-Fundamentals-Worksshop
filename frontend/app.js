@@ -337,7 +337,7 @@ async function loadChallenge(fileName) {
 
     try {
         // Added ./ to force relative pathing
-        const response = await fetch(`../challenges/${fileName}`);
+        const response = await fetch(`./challenges/${fileName}`);
 
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
