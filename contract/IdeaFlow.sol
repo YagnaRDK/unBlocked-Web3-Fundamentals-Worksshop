@@ -2,7 +2,6 @@
 pragma solidity ^0.8.20;
 
 contract IdeaFlow {
-
     struct Idea {
         uint256 id;
         string title;
@@ -16,6 +15,8 @@ contract IdeaFlow {
 
     mapping(uint256 => Idea) public ideas;
 
+    mapping(uint256 => mapping(address => bool)) public hasVoted;
+
     event IdeaCreated(
         uint256 indexed id,
         string title,
@@ -23,15 +24,9 @@ contract IdeaFlow {
         uint256 timestamp
     );
 
-    event IdeaUpvoted(
-        uint256 indexed id,
-        address indexed voter
-    );
+    event IdeaUpvoted(uint256 indexed id, address indexed voter);
 
-    function createIdea(
-        string memory title,
-        string memory description
-    ) public {
+    function createIdea(string memory title, string memory description) public {
         require(bytes(title).length > 0, "Title cannot be empty");
 
         ideaCount++;
@@ -45,22 +40,21 @@ contract IdeaFlow {
             timestamp: block.timestamp
         });
 
-        emit IdeaCreated(
-            ideaCount,
-            title,
-            msg.sender,
-            block.timestamp
-        );
+        emit IdeaCreated(ideaCount, title, msg.sender, block.timestamp);
     }
 
     function upvote(uint256 id) public {
         require(id > 0 && id <= ideaCount, "Invalid idea");
 
+        require(
+            !hasVoted[id][msg.sender],
+            "You have already voted for this idea"
+        );
+
+        hasVoted[id][msg.sender] = true;
+
         ideas[id].votes++;
 
-        emit IdeaUpvoted(
-            id,
-            msg.sender
-        );
+        emit IdeaUpvoted(id, msg.sender);
     }
 }
